@@ -21,6 +21,10 @@
       <default>false</default>
       <summary>Keep inactive window groups in a strip on the left</summary>
     </key>
+    <key name="top-bar" type="b">
+      <default>true</default>
+      <summary>Logo menu, Stage Manager and Spotlight buttons in the top bar</summary>
+    </key>
     <key name="stage-group-by-app" type="b">
       <default>true</default>
       <summary>New windows join the group of their application</summary>

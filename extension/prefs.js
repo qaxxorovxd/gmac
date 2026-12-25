@@ -11,6 +11,7 @@ const FEATURES = [
     ['app-expose', 'App Exposé', 'All windows of the current application'],
     ['spotlight', 'Spotlight', 'Search apps, files and the web, or calculate'],
     ['stage-manager', 'Stage Manager', 'Keep other windows in a strip on the left'],
+    ['top-bar', 'Top Bar Buttons', 'Logo menu, Stage Manager and Spotlight'],
 ];
 
 const SHORTCUTS = [

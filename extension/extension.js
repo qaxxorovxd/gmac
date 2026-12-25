@@ -13,6 +13,7 @@ const { FullscreenSpaces } = Me.imports.fullscreenSpaces;
 const { Gestures } = Me.imports.gestures;
 const { Spotlight } = Me.imports.spotlight;
 const { StageManager } = Me.imports.stageManager;
+const { TopBar } = Me.imports.topBar;
 
 class Extension {
     enable() {
@@ -26,6 +27,8 @@ class Extension {
             ['fullscreen-spaces', () => new FullscreenSpaces()],
             ['spotlight', () => new Spotlight(this._settings)],
             ['stage-manager', () => new StageManager(this._settings)],
+            ['top-bar', () => new TopBar(this._settings,
+                () => this._features.get('spotlight')?.toggle())],
         ]);
 
         this._settingsIds = [];
