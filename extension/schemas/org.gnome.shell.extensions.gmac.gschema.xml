@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.gmac" path="/org/gnome/shell/extensions/gmac/">
+    <key name="fullscreen-spaces" type="b">
+      <default>true</default>
+      <summary>Give every fullscreen window its own workspace</summary>
+    </key>
+    <key name="gestures" type="b">
+      <default>true</default>
+      <summary>Three and four finger touchpad gestures</summary>
+    </key>
+    <key name="app-expose" type="b">
+      <default>true</default>
+      <summary>Show all windows of the current application</summary>
+    </key>
+    <key name="spotlight" type="b">
+      <default>true</default>
+      <summary>Search window</summary>
+    </key>
+    <key name="stage-manager" type="b">
+      <default>false</default>
+      <summary>Keep inactive window groups in a strip on the left</summary>
+    </key>
+    <key name="stage-group-by-app" type="b">
+      <default>true</default>
+      <summary>New windows join the group of their application</summary>
+    </key>
+    <key name="web-search-url" type="s">
+      <default>'https://www.google.com/search?q=%s'</default>
+      <summary>Web search address, %s is replaced by the query</summary>
+    </key>
+    <key name="spotlight-shortcut" type="as">
+      <default><![CDATA[['<Control>space']]]></default>
+      <summary>Open Spotlight</summary>
+    </key>
+    <key name="app-expose-shortcut" type="as">
+      <default><![CDATA[['<Control><Super>Down']]]></default>
+      <summary>Open App Exposé</summary>
+    </key>
+    <key name="stage-manager-shortcut" type="as">
+      <default><![CDATA[['<Control><Super>s']]]></default>
+      <summary>Turn Stage Manager on or off</summary>
+    </key>
+  </schema>
+</schemalist>

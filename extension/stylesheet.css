@@ -1,0 +1,23 @@
+/* Sizes only. Colours, fonts and borders come from the system theme. */
+.gmac-spotlight-entry {
+    font-size: 1.3em;
+}
+
+.gmac-spotlight-results {
+    margin-top: 6px;
+}
+
+.gmac-spotlight-heading {
+    font-weight: bold;
+    font-size: 0.85em;
+    padding: 8px 8px 2px 8px;
+}
+
+.gmac-spotlight-description {
+    font-size: 0.85em;
+}
+
+.gmac-stage-strip {
+    padding: 10px;
+    spacing: 18px;
+}

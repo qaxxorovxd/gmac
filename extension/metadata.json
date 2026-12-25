@@ -1,0 +1,9 @@
+{
+  "uuid": "gmac@qaxxorovxd.github.io",
+  "name": "GMac",
+  "description": "macOS workflow features for GNOME, drawn with your own system theme: fullscreen Spaces, Mission Control, App Exposé, desktop swipes, Quick Look, Spotlight and Stage Manager.",
+  "shell-version": ["42"],
+  "settings-schema": "org.gnome.shell.extensions.gmac",
+  "url": "https://github.com/qaxxorovxd/gmac",
+  "version": 1
+}
