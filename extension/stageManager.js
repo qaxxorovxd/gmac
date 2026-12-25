@@ -352,6 +352,7 @@ var StageManager = class {
             return piece;
         });
         stage.groups.splice(index + 1, 0, ...pieces);
+        this._apply(stage);
         this._updateStrip(stage);
     }
 

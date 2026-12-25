@@ -25,6 +25,28 @@
       <default>true</default>
       <summary>Logo menu, Stage Manager and Spotlight buttons in the top bar</summary>
     </key>
+    <key name="lock-screen" type="b">
+      <default>true</default>
+      <summary>Lock screen with the clock at the top and the user at the bottom</summary>
+    </key>
+    <key name="shake-cursor" type="b">
+      <default>true</default>
+      <summary>Enlarge the pointer while the mouse is shaken</summary>
+    </key>
+    <key name="theme" type="b">
+      <default>true</default>
+      <summary>Translucent theme with colours from the wallpaper</summary>
+    </key>
+    <key name="theme-opacity" type="i">
+      <range min="30" max="100"/>
+      <default>60</default>
+      <summary>Opacity of windows and the top bar, in percent</summary>
+    </key>
+    <key name="other-windows-opacity" type="i">
+      <range min="50" max="100"/>
+      <default>90</default>
+      <summary>Opacity of windows whose app cannot be themed, in percent</summary>
+    </key>
     <key name="stage-group-by-app" type="b">
       <default>true</default>
       <summary>New windows join the group of their application</summary>

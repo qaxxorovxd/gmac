@@ -6,11 +6,14 @@ const { Adw, Gdk, Gio, GLib, Gtk } = imports.gi;
 const ExtensionUtils = imports.misc.extensionUtils;
 
 const FEATURES = [
+    ['theme', 'Glass Theme', 'Translucent windows and top bar in the colors of your wallpaper'],
+    ['lock-screen', 'Lock Screen', 'Large clock at the top, your picture and password at the bottom'],
     ['fullscreen-spaces', 'Fullscreen Spaces', 'A fullscreen window gets its own desktop'],
     ['gestures', 'Touchpad Gestures', '3 or 4 fingers: up for all windows, down for App Exposé; 4 fingers left or right to switch desktops'],
     ['app-expose', 'App Exposé', 'All windows of the current application'],
     ['spotlight', 'Spotlight', 'Search apps, files and the web, or calculate'],
     ['stage-manager', 'Stage Manager', 'Keep other windows in a strip on the left'],
+    ['shake-cursor', 'Shake to Find Pointer', 'Move the mouse quickly back and forth to enlarge the pointer'],
     ['top-bar', 'Top Bar Buttons', 'Logo menu, Stage Manager and Spotlight'],
 ];
 
@@ -29,6 +32,26 @@ function createSwitchRow(settings, key, title, subtitle) {
     settings.bind(key, toggle, 'active', Gio.SettingsBindFlags.DEFAULT);
     row.add_suffix(toggle);
     row.activatable_widget = toggle;
+    return row;
+}
+
+function createPercentRow(settings, key, title, subtitle, lowest) {
+    const row = new Adw.ActionRow({ title, subtitle });
+    const scale = new Gtk.Scale({
+        adjustment: new Gtk.Adjustment({
+            lower: lowest,
+            upper: 100,
+            step_increment: 5,
+            page_increment: 10,
+        }),
+        digits: 0,
+        draw_value: true,
+        value_pos: Gtk.PositionType.LEFT,
+        width_request: 200,
+        valign: Gtk.Align.CENTER,
+    });
+    settings.bind(key, scale.adjustment, 'value', Gio.SettingsBindFlags.DEFAULT);
+    row.add_suffix(scale);
     return row;
 }
 
@@ -99,6 +122,16 @@ function fillPreferencesWindow(window) {
     for (const [key, title, subtitle] of FEATURES)
         features.add(createSwitchRow(settings, key, title, subtitle));
     page.add(features);
+
+    const theme = new Adw.PreferencesGroup({
+        title: 'Glass Theme',
+        description: 'Open apps take on new colors the next time they start',
+    });
+    theme.add(createPercentRow(settings, 'theme-opacity', 'Opacity',
+        'Windows and the top bar', 30));
+    theme.add(createPercentRow(settings, 'other-windows-opacity', 'Other Apps',
+        'Browsers and other apps that draw their own background', 50));
+    page.add(theme);
 
     const stage = new Adw.PreferencesGroup({ title: 'Stage Manager' });
     stage.add(createSwitchRow(settings, 'stage-group-by-app',

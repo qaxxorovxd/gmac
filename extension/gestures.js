@@ -37,6 +37,38 @@ class TrackerTarget {
     }
 }
 
+/**
+ * Opens and closes the overview one step per swipe. The shell alone would let
+ * a quick swipe run past the windows into the list of applications.
+ */
+class OverviewTarget extends TrackerTarget {
+    constructor(tracker, up) {
+        // Up always means up here, whatever the scroll direction setting is.
+        super(tracker, (_dx, dy) => -dy, TOUCHPAD_BASE_HEIGHT);
+        this._up = up;
+    }
+
+    begin(time, x, y) {
+        // Until it is opened for the first time, the shell takes the overview
+        // for open already, and the first swipe would go one step too far.
+        const state = Main.overview._overview?.controls?._stateAdjustment;
+        if (state && !Main.overview.visible)
+            state.value = 0;
+
+        super.begin(time, x, y);
+
+        const { _snapPoints: points, _initialProgress: start } = this._tracker;
+        if (!points)
+            return;
+        const next = this._up
+            ? points.find(p => p > start)
+            : points.filter(p => p < start).pop();
+        if (next !== undefined)
+            this._tracker._snapPoints = points.filter(p => Math.abs(p - next) <= 1 &&
+                (this._up ? p <= next : p >= next));
+    }
+}
+
 /** Drives App Exposé: fingers down opens it, fingers up closes it. */
 class ExposeTarget {
     constructor(expose) {
@@ -175,8 +207,7 @@ var Gestures = class {
         if (!this._canUse(tracker))
             return null;
 
-        // Up always means up here, whatever the scroll direction setting is.
-        return new TrackerTarget(tracker, (_dx, dy) => -dy, TOUCHPAD_BASE_HEIGHT);
+        return new OverviewTarget(tracker, !fingersDown);
     }
 
     _pickHorizontalTarget() {

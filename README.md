@@ -1,6 +1,6 @@
 # GMac
 
-The best parts of the macOS workflow, on GNOME. Windows, menus and the top bar keep the look of your own theme (Yaru, Adwaita or any other). WhiteSur icons and 29 wallpapers in 4K come with it.
+The best parts of the macOS workflow, on GNOME, with a glass theme that takes its colors from your wallpaper. WhiteSur icons and 29 wallpapers in 4K come with it.
 
 **Needs** GNOME 42 (Ubuntu 22.04). Touchpad gestures need a Wayland session.
 
@@ -32,7 +32,30 @@ curl -fsSL https://raw.githubusercontent.com/qaxxorovxd/gmac/main/install.sh | b
 | **Switch desktops** | Swipe left or right with 3 or 4 fingers. |
 | **Quick Look** | Select a file in Files and press `Space`. |
 | **Spotlight** | Press `Ctrl+Space` or click the magnifier in the top bar. |
+| **Find the pointer** | Move the mouse quickly back and forth and the pointer grows for a moment. |
 | **Stage Manager** | Click its button in the top bar or press `Ctrl+Super+S`. It is off at first. |
+
+### Glass theme
+
+![The glass theme with a light and a dark wallpaper](docs/theme.jpg)
+
+- Windows and the top bar are 60% opaque, over a blurred copy of the wallpaper. If text would be hard to read, they get a little more solid.
+- Highlights, switches and menus use the main color of the wallpaper. Change the wallpaper and the colors follow.
+- It follows the light and dark style in **Settings → Appearance**.
+- The dock has no background.
+
+Good to know:
+
+- The top bar, menus and dock change at once. **Apps change the next time they start**, and Files keeps running in the background, so log out and back in to refresh everything.
+- Apps that draw their own background (Chrome, VS Code, Snap apps such as Firefox) cannot be themed. They are made 90% opaque as a whole.
+- Both values can be changed in the [settings](#settings). Turn **Glass Theme** off there to get your own theme back.
+- It adds one line to `~/.config/gtk-3.0/gtk.css` and `~/.config/gtk-4.0/gtk.css`. Your own rules in them are kept.
+
+### Lock screen
+
+![The lock screen](docs/lock-screen.jpg)
+
+The date and a large clock at the top, your picture and password at the bottom, over your sharp wallpaper. Press `Super+L` to see it. Only the looks change: the password is still checked by GNOME itself, and no other part of GMac runs while the screen is locked.
 
 ### Top bar
 
@@ -67,7 +90,7 @@ These 17 were made for GMac by [`tools/make_wallpapers.py`](tools/make_wallpaper
 
 ## Settings
 
-Turn single features on or off and change the shortcuts:
+Turn single features on or off, set the opacity and change the shortcuts:
 
 ```bash
 gnome-extensions prefs gmac@qaxxorovxd.github.io
@@ -98,7 +121,7 @@ journalctl --user -b -o cat | grep -i -A5 gmac
 
 ## Uninstall
 
-This also removes the wallpapers and icons, and brings back your previous icon theme:
+This also removes the theme, wallpapers and icons, and brings back your previous icon theme:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/qaxxorovxd/gmac/main/install.sh | bash -s -- --uninstall

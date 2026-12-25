@@ -1,9 +1,10 @@
 {
   "uuid": "gmac@qaxxorovxd.github.io",
   "name": "GMac",
-  "description": "macOS workflow features for GNOME, drawn with your own system theme: fullscreen Spaces, Mission Control, App Exposé, desktop swipes, Quick Look, Spotlight and Stage Manager.",
+  "description": "macOS workflow features for GNOME: a glass theme colored by your wallpaper, a new lock screen, fullscreen Spaces, Mission Control, App Exposé, desktop swipes, Quick Look, Spotlight, Stage Manager and shake to find the pointer.",
+  "session-modes": ["user", "unlock-dialog"],
   "shell-version": ["42"],
   "settings-schema": "org.gnome.shell.extensions.gmac",
   "url": "https://github.com/qaxxorovxd/gmac",
-  "version": 2
+  "version": 4
 }

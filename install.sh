@@ -26,6 +26,8 @@ WALLPAPERS=(
 )
 
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/gmac"
 EXTENSIONS_DIR="$DATA_DIR/gnome-shell/extensions"
 TARGET="$EXTENSIONS_DIR/$UUID"
 STATE_DIR="$DATA_DIR/gmac"
@@ -189,11 +191,24 @@ install_icons() {
     echo "$ICONS_REF" >"$STATE_DIR/icons-ref"
 }
 
+# The glass theme adds one line to gtk.css. Everything else in it is the user's.
+remove_app_styles() {
+    local folder
+    for folder in "$CONFIG_DIR/gtk-3.0" "$CONFIG_DIR/gtk-4.0"; do
+        rm -f -- "$folder/gmac.css"
+        if [ -f "$folder/gtk.css" ]; then
+            sed -i --follow-symlinks '/^@import url("gmac\.css");$/d' "$folder/gtk.css"
+            grep -q '[^[:space:]]' "$folder/gtk.css" || rm -f -- "$folder/gtk.css"
+        fi
+    done
+}
+
 uninstall() {
     local key
 
     edit_list enabled-extensions remove
-    rm -rf -- "$TARGET"
+    rm -rf -- "$TARGET" "$CACHE_DIR"
+    remove_app_styles
 
     for key in picture-uri picture-uri-dark; do
         case "$(gsettings get org.gnome.desktop.background "$key")" in

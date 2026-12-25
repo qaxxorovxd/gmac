@@ -21,3 +21,81 @@
     padding: 10px;
     spacing: 18px;
 }
+
+/* Lock screen */
+
+.gmac-lock-shade {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(0, 0, 0, 0.30);
+    background-gradient-end: rgba(0, 0, 0, 0.42);
+}
+
+.gmac-lock .unlock-dialog-clock {
+    color: rgba(255, 255, 255, 0.92);
+    spacing: 0;
+    padding: 0;
+}
+
+.gmac-lock .unlock-dialog-clock-date {
+    font-size: 18pt;
+    font-weight: 600;
+}
+
+.gmac-lock .unlock-dialog-clock-time {
+    font-size: 84pt;
+    font-weight: 700;
+    padding: 0;
+}
+
+.gmac-lock .unlock-dialog-clock-hint {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 10pt;
+    padding-top: 10px;
+    padding-bottom: 24px;
+    text-align: center;
+}
+
+.gmac-lock .user-widget-label {
+    color: white;
+    font-size: 13pt;
+    font-weight: 600;
+    padding-top: 10px;
+}
+
+/* Some themes put a solid disc behind the picture's placeholder. */
+.gmac-lock .user-icon { color: white; }
+.gmac-lock .user-icon StIcon { background-color: rgba(255, 255, 255, 0.16); }
+
+.gmac-lock .login-dialog-prompt-layout {
+    padding: 0;
+    spacing: 8px;
+    width: 19em;
+}
+
+.gmac-lock .login-dialog-button-box { width: 19em; }
+
+.gmac-lock .cancel-button { width: 28px; height: 28px; }
+
+.gmac-lock StEntry,
+.gmac-lock StEntry:focus,
+.gmac-lock StEntry:insensitive {
+    background-color: rgba(255, 255, 255, 0.24);
+    border-radius: 99px;
+    box-shadow: none;
+    color: white;
+    padding: 5px 14px;
+    selected-color: black;
+    selection-background-color: rgba(255, 255, 255, 0.8);
+    caret-color: white;
+}
+
+.gmac-lock StEntry StLabel.hint-text { color: rgba(255, 255, 255, 0.7); }
+
+.gmac-lock .login-dialog-message,
+.gmac-lock .caps-lock-warning-label { color: white; }
+
+.gmac-lock .notification,
+.gmac-lock .unlock-dialog-notification-source {
+    background-color: rgba(40, 40, 46, 0.6);
+    color: white;
+}

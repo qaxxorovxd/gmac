@@ -11,22 +11,33 @@ const Me = ExtensionUtils.getCurrentExtension();
 const { AppExpose } = Me.imports.appExpose;
 const { FullscreenSpaces } = Me.imports.fullscreenSpaces;
 const { Gestures } = Me.imports.gestures;
+const { LockScreen } = Me.imports.lockScreen;
+const { ShakeCursor } = Me.imports.shakeCursor;
 const { Spotlight } = Me.imports.spotlight;
 const { StageManager } = Me.imports.stageManager;
+const { Theme, removeAppStyles } = Me.imports.theme;
 const { TopBar } = Me.imports.topBar;
+
+// The only thing that runs while the screen is locked. Everything else could
+// give access to files and windows without a password.
+const LOCKED_FEATURE = 'lock-screen';
 
 class Extension {
     enable() {
+        this._keybindings = [];
         this._settings = ExtensionUtils.getSettings();
         this._features = new Map();
 
         // App Exposé comes before the gestures, which drive it.
         this._factories = new Map([
+            [LOCKED_FEATURE, () => new LockScreen()],
+            ['theme', () => new Theme(this._settings)],
             ['app-expose', () => new AppExpose()],
             ['gestures', () => new Gestures(() => this._features.get('app-expose') ?? null)],
             ['fullscreen-spaces', () => new FullscreenSpaces()],
             ['spotlight', () => new Spotlight(this._settings)],
             ['stage-manager', () => new StageManager(this._settings)],
+            ['shake-cursor', () => new ShakeCursor()],
             ['top-bar', () => new TopBar(this._settings,
                 () => this._features.get('spotlight')?.toggle())],
         ]);
@@ -35,21 +46,44 @@ class Extension {
         for (const key of this._factories.keys()) {
             this._settingsIds.push(
                 this._settings.connect(`changed::${key}`, () => this._syncFeature(key)));
-            this._syncFeature(key);
         }
 
-        this._addKeybindings();
-        this._addMenuItem();
+        Main.sessionMode.connectObject('updated', () => this._syncSession(), this);
+        this._syncSession();
     }
 
-    disable() {
-        this._settingsIds.forEach(id => this._settings.disconnect(id));
-        this._settingsIds = [];
+    _syncSession() {
+        const locked = Main.sessionMode.isLocked;
+        if (locked === this._locked)
+            return;
+        this._locked = locked;
 
+        if (locked) {
+            this._removeControls();
+            for (const key of [...this._features.keys()].reverse())
+                this._syncFeature(key);
+        } else {
+            for (const key of this._factories.keys())
+                this._syncFeature(key);
+            this._addKeybindings();
+            this._addMenuItem();
+        }
+    }
+
+    _removeControls() {
         this._removeMenuItem();
         for (const name of this._keybindings)
             Main.wm.removeKeybinding(name);
         this._keybindings = [];
+    }
+
+    disable() {
+        Main.sessionMode.disconnectObject(this);
+        this._settingsIds.forEach(id => this._settings.disconnect(id));
+        this._settingsIds = [];
+
+        this._removeControls();
+        this._locked = undefined;
 
         for (const key of [...this._features.keys()].reverse())
             this._stopFeature(key);
@@ -60,12 +94,16 @@ class Extension {
     }
 
     _syncFeature(key) {
-        const wanted = this._settings.get_boolean(key);
+        const enabled = this._settings.get_boolean(key);
+        const wanted = enabled && (!this._locked || key === LOCKED_FEATURE);
         if (wanted === this._features.has(key))
             return;
 
         if (!wanted) {
             this._stopFeature(key);
+            // Apps keep their look while the screen is locked.
+            if (key === 'theme' && !enabled)
+                removeAppStyles();
             return;
         }
 
@@ -88,7 +126,6 @@ class Extension {
     }
 
     _addKeybindings() {
-        this._keybindings = [];
         const modes = Shell.ActionMode.NORMAL | Shell.ActionMode.POPUP;
 
         const add = (name, callback) => {
