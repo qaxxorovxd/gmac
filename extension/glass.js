@@ -52,6 +52,8 @@ var Glass = class {
         this._windows = new Map(); // window -> { actor, backdrop, image, effect }
         this._image = null;
         this._otherOpacity = 255;
+        this._restack = new Set();
+        this._laterId = 0;
 
         global.window_manager.connectObject(
             'map', (_wm, actor) => this._add(actor), this);
@@ -65,6 +67,9 @@ var Glass = class {
         global.window_manager.disconnectObject(this);
         Main.layoutManager.disconnectObject(this);
         global.display.disconnectObject(this);
+        if (this._laterId)
+            Meta.later_remove(this._laterId);
+        this._laterId = 0;
         for (const win of [...this._windows.keys()])
             this._remove(win);
     }
@@ -111,8 +116,39 @@ var Glass = class {
             'size-changed', () => this._update(win),
             'notify::fullscreen', () => this._update(win),
             'unmanaged', () => this._forget(win), this);
-        actor.connectObject('destroy', () => this._forget(win), this);
+        actor.connectObject(
+            'destroy', () => this._forget(win),
+            'notify::first-child', () => this._queueRestack(win), this);
         this._update(win);
+    }
+
+    /**
+     * Apps such as Chrome, and menus in GTK 3, draw in several surfaces. When
+     * these change, the shell moves all of them below everything else in the
+     * window, which would leave the backdrop on top and hide the app.
+     */
+    _queueRestack(win) {
+        const entry = this._windows.get(win);
+        if (!entry || entry.actor.get_first_child() === entry.backdrop)
+            return;
+
+        // Not right away: the shell is still counting positions.
+        this._restack.add(win);
+        if (this._laterId)
+            return;
+        this._laterId = Meta.later_add(Meta.LaterType.BEFORE_REDRAW, () => {
+            this._laterId = 0;
+            for (const changed of this._restack) {
+                const { actor, backdrop } = this._windows.get(changed) ?? {};
+                if (!actor)
+                    continue;
+                actor.set_child_at_index(backdrop, 0);
+                // New surfaces need their opacity too.
+                this._update(changed);
+            }
+            this._restack.clear();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     _forget(win) {
