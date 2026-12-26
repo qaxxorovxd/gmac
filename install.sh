@@ -6,6 +6,7 @@
 # Options (add them after "bash -s --"):
 #   --no-icons        leave the icon theme alone
 #   --no-wallpapers   do not install the wallpapers
+#   --no-terminal     leave the colors of the terminal alone
 #   --uninstall       remove everything this script installed
 
 set -euo pipefail
@@ -25,6 +26,27 @@ WALLPAPERS=(
     WhiteSur WhiteSur-light WhiteSur-morning WhiteSur-dark
 )
 
+# The profile GMac adds to GNOME Terminal, in the dark mode system colors of
+# macOS. Only "bright black" is lighter than there, to keep comments readable.
+TERMINAL_PROFILE="6d61634f-5364-4172-8b00-676d61630001"
+TERMINAL_LIST="org.gnome.Terminal.ProfilesList"
+TERMINAL_PROFILES="org.gnome.Terminal.Legacy.Profile:/org/gnome/terminal/legacy/profiles:"
+TERMINAL_COLORS=(
+    visible-name "'macOS Dark'"
+    use-theme-colors false
+    background-color "'#1e1e1e'"
+    foreground-color "'#ffffff'"
+    bold-color-same-as-fg true
+    bold-is-bright true
+    cursor-colors-set true
+    cursor-background-color "'#98989d'"
+    cursor-foreground-color "'#1e1e1e'"
+    highlight-colors-set true
+    highlight-background-color "'#3f638b'"
+    highlight-foreground-color "'#ffffff'"
+    palette "['#1a1a1a', '#cc372e', '#26a439', '#cdac08', '#0869cb', '#9647bf', '#479ec2', '#98989d', '#6e6e73', '#ff453a', '#32d74b', '#ffd60a', '#0a84ff', '#bf5af2', '#76d6ff', '#ffffff']"
+)
+
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/gmac"
@@ -38,6 +60,7 @@ PREVIEWER_SERVICE="/usr/share/dbus-1/services/org.gnome.NautilusPreviewer.servic
 
 WITH_ICONS=1
 WITH_WALLPAPERS=1
+WITH_TERMINAL=1
 WORK_DIR=""
 
 info() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
@@ -85,31 +108,31 @@ install_packages() {
     fi
 }
 
-# Adds the extension to (or removes it from) a GNOME list setting.
-# gnome-extensions cannot do this for an extension the running shell has not
-# seen yet, so the setting is written directly.
+# Adds an item to (or removes it from) a GNOME list setting. For the extension
+# itself, gnome-extensions cannot do this while the running shell has not seen
+# it yet, so the setting is written directly.
 edit_list() {
-    local key="$1" action="$2" current updated
-    current="$(gsettings get org.gnome.shell "$key")"
+    local schema="$1" key="$2" action="$3" item="$4" current updated
+    current="$(gsettings get "$schema" "$key")"
     current="${current#@as }"
 
     case "$current" in
-        *"'$UUID'"*)
+        *"'$item'"*)
             [ "$action" = add ] && return 0
             updated="$(printf '%s' "$current" |
-                sed -e "s/'$UUID', //" -e "s/, '$UUID'//" -e "s/'$UUID'//")"
+                sed -e "s/'$item', //" -e "s/, '$item'//" -e "s/'$item'//")"
             [ "$updated" = "[]" ] && updated="@as []"
             ;;
         *)
             [ "$action" = remove ] && return 0
             if [ "$current" = "[]" ]; then
-                updated="['$UUID']"
+                updated="['$item']"
             else
-                updated="${current%]}, '$UUID']"
+                updated="${current%]}, '$item']"
             fi
             ;;
     esac
-    gsettings set org.gnome.shell "$key" "$updated"
+    gsettings set "$schema" "$key" "$updated"
 }
 
 install_extension() {
@@ -122,8 +145,8 @@ install_extension() {
     rm -rf -- "$TARGET"
     cp -r "$source" "$TARGET"
 
-    edit_list disabled-extensions remove
-    edit_list enabled-extensions add
+    edit_list org.gnome.shell disabled-extensions remove "$UUID"
+    edit_list org.gnome.shell enabled-extensions add "$UUID"
     gsettings set org.gnome.shell disable-user-extensions false
 }
 
@@ -191,6 +214,52 @@ install_icons() {
     echo "$ICONS_REF" >"$STATE_DIR/icons-ref"
 }
 
+has_terminal() {
+    gsettings get "$TERMINAL_LIST" default >/dev/null 2>&1
+}
+
+# Adds a profile next to the user's own, which is not changed.
+install_terminal_colors() {
+    local previous source target key value i
+    has_terminal || return 0
+    # Only the first time: later on, the profile is the user's to edit.
+    [ ! -e "$STATE_DIR/previous-terminal-profile" ] || return 0
+
+    info "Setting the terminal to macOS dark colors..."
+    previous="$(gsettings get "$TERMINAL_LIST" default | tr -d "'")"
+    target="$TERMINAL_PROFILES/:$TERMINAL_PROFILE/"
+
+    # Start from the current profile, to keep its font, size and shell.
+    if [ -n "$previous" ]; then
+        source="$TERMINAL_PROFILES/:$previous/"
+        for key in $(gsettings list-keys "$source"); do
+            value="$(gsettings get "$source" "$key")"
+            [ "$value" = "$(gsettings get "$target" "$key")" ] ||
+                gsettings set "$target" "$key" "$value"
+        done
+    fi
+    for ((i = 0; i < ${#TERMINAL_COLORS[@]}; i += 2)); do
+        gsettings set "$target" "${TERMINAL_COLORS[i]}" "${TERMINAL_COLORS[i + 1]}"
+    done
+
+    mkdir -p "$STATE_DIR"
+    echo "$previous" >"$STATE_DIR/previous-terminal-profile"
+    edit_list "$TERMINAL_LIST" list add "$TERMINAL_PROFILE"
+    gsettings set "$TERMINAL_LIST" default "$TERMINAL_PROFILE"
+}
+
+remove_terminal_colors() {
+    local previous
+    [ -e "$STATE_DIR/previous-terminal-profile" ] && has_terminal || return 0
+
+    previous="$(cat "$STATE_DIR/previous-terminal-profile")"
+    if [ "$(gsettings get "$TERMINAL_LIST" default)" = "'$TERMINAL_PROFILE'" ]; then
+        gsettings set "$TERMINAL_LIST" default "'$previous'"
+    fi
+    edit_list "$TERMINAL_LIST" list remove "$TERMINAL_PROFILE"
+    gsettings reset-recursively "$TERMINAL_PROFILES/:$TERMINAL_PROFILE/"
+}
+
 # The glass theme adds one line to gtk.css. Everything else in it is the user's.
 remove_app_styles() {
     local folder
@@ -206,9 +275,10 @@ remove_app_styles() {
 uninstall() {
     local key
 
-    edit_list enabled-extensions remove
+    edit_list org.gnome.shell enabled-extensions remove "$UUID"
     rm -rf -- "$TARGET" "$CACHE_DIR"
     remove_app_styles
+    remove_terminal_colors
 
     for key in picture-uri picture-uri-dark; do
         case "$(gsettings get org.gnome.desktop.background "$key")" in
@@ -253,6 +323,10 @@ install_or_update() {
     install_packages
     install_extension "$source"
 
+    if [ "$WITH_TERMINAL" = 1 ]; then
+        install_terminal_colors || warn "Could not change the colors of the terminal."
+    fi
+
     # Both mostly wait for the network, so they run side by side.
     if [ "$WITH_WALLPAPERS" = 1 ]; then
         info "Installing wallpapers..."
@@ -287,6 +361,7 @@ main() {
         case "$1" in
             --no-icons) WITH_ICONS=0 ;;
             --no-wallpapers) WITH_WALLPAPERS=0 ;;
+            --no-terminal) WITH_TERMINAL=0 ;;
             --uninstall) remove=1 ;;
             *) fail "Unknown option: $1" ;;
         esac

@@ -13,6 +13,7 @@ const FEATURES = [
     ['app-expose', 'App Exposé', 'All windows of the current application'],
     ['spotlight', 'Spotlight', 'Search apps, files and the web, or calculate'],
     ['stage-manager', 'Stage Manager', 'Keep other windows in a strip on the left'],
+    ['dock-magnifier', 'Dock Magnification', 'Icons in the dock grow below the pointer'],
     ['shake-cursor', 'Shake to Find Pointer', 'Move the mouse quickly back and forth to enlarge the pointer'],
     ['top-bar', 'Top Bar Buttons', 'Logo menu, Stage Manager and Spotlight'],
 ];
@@ -132,6 +133,11 @@ function fillPreferencesWindow(window) {
     theme.add(createPercentRow(settings, 'other-windows-opacity', 'Other Apps',
         'Browsers and other apps that draw their own background', 50));
     page.add(theme);
+
+    const dock = new Adw.PreferencesGroup({ title: 'Dock' });
+    dock.add(createPercentRow(settings, 'dock-magnification', 'Magnification',
+        'How much larger the icon below the pointer gets', 10));
+    page.add(dock);
 
     const stage = new Adw.PreferencesGroup({ title: 'Stage Manager' });
     stage.add(createSwitchRow(settings, 'stage-group-by-app',

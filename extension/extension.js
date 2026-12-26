@@ -9,6 +9,7 @@ const PopupMenu = imports.ui.popupMenu;
 
 const Me = ExtensionUtils.getCurrentExtension();
 const { AppExpose } = Me.imports.appExpose;
+const { DockMagnifier } = Me.imports.dockMagnifier;
 const { FullscreenSpaces } = Me.imports.fullscreenSpaces;
 const { Gestures } = Me.imports.gestures;
 const { LockScreen } = Me.imports.lockScreen;
@@ -37,6 +38,7 @@ class Extension {
             ['fullscreen-spaces', () => new FullscreenSpaces()],
             ['spotlight', () => new Spotlight(this._settings)],
             ['stage-manager', () => new StageManager(this._settings)],
+            ['dock-magnifier', () => new DockMagnifier(this._settings)],
             ['shake-cursor', () => new ShakeCursor()],
             ['top-bar', () => new TopBar(this._settings,
                 () => this._features.get('spotlight')?.toggle())],

@@ -29,6 +29,15 @@
       <default>true</default>
       <summary>Lock screen with the clock at the top and the user at the bottom</summary>
     </key>
+    <key name="dock-magnifier" type="b">
+      <default>true</default>
+      <summary>Enlarge the icons in the dock below the pointer</summary>
+    </key>
+    <key name="dock-magnification" type="i">
+      <range min="10" max="100"/>
+      <default>40</default>
+      <summary>How much larger the icon below the pointer gets, in percent</summary>
+    </key>
     <key name="shake-cursor" type="b">
       <default>true</default>
       <summary>Enlarge the pointer while the mouse is shaken</summary>

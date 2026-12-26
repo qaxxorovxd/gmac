@@ -16,10 +16,10 @@ It installs GMac if you don't have it, and updates it to the latest version if y
 
 Then **log out and back in**. New code only starts after that.
 
-To skip the icons or the wallpapers:
+To skip the icons, wallpapers or terminal colors:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qaxxorovxd/gmac/main/install.sh | bash -s -- --no-icons --no-wallpapers
+curl -fsSL https://raw.githubusercontent.com/qaxxorovxd/gmac/main/install.sh | bash -s -- --no-icons --no-wallpapers --no-terminal
 ```
 
 ## Features
@@ -32,6 +32,7 @@ curl -fsSL https://raw.githubusercontent.com/qaxxorovxd/gmac/main/install.sh | b
 | **Switch desktops** | Swipe left or right with 3 or 4 fingers. |
 | **Quick Look** | Select a file in Files and press `Space`. |
 | **Spotlight** | Press `Ctrl+Space` or click the magnifier in the top bar. |
+| **Dock magnification** | Move the pointer over the dock: icons grow below it and their neighbors move aside. |
 | **Find the pointer** | Move the mouse quickly back and forth and the pointer grows for a moment. |
 | **Stage Manager** | Click its button in the top bar or press `Ctrl+Super+S`. It is off at first. |
 
@@ -88,9 +89,15 @@ Pick one in **Settings → Background**. Your current wallpaper is not changed.
 
 These 17 were made for GMac by [`tools/make_wallpapers.py`](tools/make_wallpapers.py). The installer downloads 12 more in the style of Big Sur, Monterey, Ventura and Sonoma from [WhiteSur-wallpapers](https://github.com/vinceliuice/WhiteSur-wallpapers).
 
+## Terminal
+
+The installer adds a **macOS Dark** profile to GNOME Terminal, in the system colors of macOS dark mode, and makes it the default. It keeps the font and other options of your current profile. New windows use it at once.
+
+Your own profile is not changed. To go back, open the terminal's **Preferences**, click the arrow next to your profile and choose **Set as default**. Updates leave your choice alone.
+
 ## Settings
 
-Turn single features on or off, set the opacity and change the shortcuts:
+Turn single features on or off, set the opacity and dock magnification, and change the shortcuts:
 
 ```bash
 gnome-extensions prefs gmac@qaxxorovxd.github.io
@@ -121,12 +128,14 @@ journalctl --user -b -o cat | grep -i -A5 gmac
 
 ## Uninstall
 
-This also removes the theme, wallpapers and icons, and brings back your previous icon theme:
+This also removes the theme, wallpapers, icons and terminal profile, and brings back your previous icon theme and profile:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/qaxxorovxd/gmac/main/install.sh | bash -s -- --uninstall
 ```
 
 ## Credits
+
+The terminal colors are based on *Apple System Colors* from [iTerm2-Color-Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes) (MIT).
 
 [WhiteSur icons](https://github.com/vinceliuice/WhiteSur-icon-theme) (GPL-3.0) and [WhiteSur wallpapers](https://github.com/vinceliuice/WhiteSur-wallpapers) (MIT) are by vinceliuice. They are downloaded from their own repositories and are not part of this one. GMac is not affiliated with Apple.
